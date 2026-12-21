@@ -141,7 +141,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .ppend{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#b07a3a;background:#f5e9d6;border-radius:999px;padding:2px 8px;vertical-align:middle;}
 .ploading{font-size:14px;color:#9a8e7c;text-align:center;padding:14px 0;}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;}
-.pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:86px;padding:12px 6px;border:1px solid #e7ddcc;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,transform .05s;font-family:inherit;}
+.pcard{display:flex;align-items:center;justify-content:center;min-height:62px;padding:14px 8px;border:1px solid #e7ddcc;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,transform .05s;font-family:inherit;}
 .pcard:hover{border-color:var(--clay);}
 .pcard:active{transform:scale(.97);}
 .pcard-n{font-family:var(--display);font-weight:800;font-size:16px;color:#243b66;line-height:1.2;word-break:keep-all;text-align:center;}
@@ -484,7 +484,7 @@ function prayerBodyHTML(m){
   const items=m.items.map((p,i)=>{
     const disp=esc((String(p.name).split("(")[0].trim())||p.name);
     const dot=p._pending?'<span class="pcdot"></span>':'';
-    return `<button type="button" class="pcard" data-pi="${i}"><span class="pcard-n">${disp}</span><span class="pcard-s">기도제목 ${p.lines.length}개${dot}</span></button>`;
+    return `<button type="button" class="pcard" data-pi="${i}"><span class="pcard-n">${disp}${dot}</span></button>`;
   }).join("");
   const months=pmonths();
   const opts=months.map((x,i)=>`<option value="${i}" ${i===pmi?'selected':''}>${esc(x.month)}</option>`).join("");
