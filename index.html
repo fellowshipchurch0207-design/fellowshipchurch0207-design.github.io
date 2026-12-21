@@ -140,6 +140,20 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .pform-btn:active{transform:scale(.99);}
 .ppend{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#b07a3a;background:#f5e9d6;border-radius:999px;padding:2px 8px;vertical-align:middle;}
 .ploading{font-size:14px;color:#9a8e7c;text-align:center;padding:14px 0;}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;}
+.pcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:86px;padding:12px 6px;border:1px solid #e7ddcc;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,transform .05s;font-family:inherit;}
+.pcard:hover{border-color:var(--clay);}
+.pcard:active{transform:scale(.97);}
+.pcard-n{font-family:var(--display);font-weight:800;font-size:16px;color:#243b66;line-height:1.2;word-break:keep-all;text-align:center;}
+.pcard-s{font-size:11px;color:#a89a86;}
+.pcdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#d9a686;margin-left:5px;vertical-align:middle;}
+.prmodal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:22px;}
+.prmodal[hidden]{display:none;}
+.prmodal-bg{position:absolute;inset:0;background:rgba(32,24,16,.5);}
+.prmodal-card{position:relative;z-index:1;width:100%;max-width:360px;max-height:80vh;overflow:auto;background:#f8f5ef;border-radius:18px;padding:30px 22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.3);}
+.prmodal-x{position:absolute;top:12px;right:14px;border:none;background:none;font-size:19px;color:#9a8e7c;cursor:pointer;line-height:1;}
+.prmodal-name{display:inline-block;background:var(--clay);color:#fff;font-family:var(--display);font-weight:800;font-size:17px;border-radius:999px;padding:5px 16px;margin-bottom:16px;}
+.prmodal-list li{font-size:15.5px;line-height:1.62;}
 
 .card em{font-style:normal;font-weight:700;color:#b24e24;}
 
@@ -178,6 +192,7 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
   <button class="praybar" role="tab" id="tab3" aria-selected="false" aria-label="이 달의 기도제목"><span class="pb-ic">♡</span><span>이 달의 기도제목</span></button>
 
   <div class="card" id="card"></div>
+  <div id="prModal" class="prmodal" hidden><div class="prmodal-bg" id="prModalBg"></div><div class="prmodal-card" role="dialog" aria-modal="true"><button class="prmodal-x" id="prClose" aria-label="닫기">✕</button><div id="prModalBody"></div></div></div>
 
   <nav class="nav" aria-label="항목 넘기기">
     <button class="arrow" id="prev" type="button" aria-label="이전 항목">←<span class="al" id="prevlab"></span></button>
@@ -385,7 +400,7 @@ const PR_POST="https://docs.google.com/forms/d/e/1FAIpQLSfzAhnhvz-ThSPKBm64StP7k
 const PR_EN_NAME="entry.1802809530";
 const PR_EN_BODY="entry.1901869035";
 const PR_CSV="https://docs.google.com/spreadsheets/d/1qDxj363lZi-3ch5uyOeiIULb5SSBLW0lxSn4sn3tNUs/gviz/tq?tqx=out:csv&gid=1248047872";
-let PR_LIVE=[], PR_PENDING=[], prLoaded=false, prLoading=false;
+let PR_LIVE=[], PR_PENDING=[], prLoaded=false, prLoading=false, prCurItems=[];
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function prMonthLabel(ts){
   const m=String(ts).match(/(\d{4})\.?\s*(\d{1,2})\./);
@@ -425,7 +440,8 @@ function pmonths(){
   PR_PENDING.forEach(p=>ensure(p.month).push({name:p.name,lines:prLines(p.text),_pending:true}));
   const val=t=>{ const m=t.match(/(\d{4})년\s*(\d{1,2})월/); return m?(+m[1])*12+(+m[2]):0; };
   order.sort((a,b)=>val(b)-val(a));
-  return order.map(mo=>({month:mo, items:map.get(mo)}));
+  const koSort=(a,b)=>String(a.name).localeCompare(String(b.name),"ko");
+  return order.map(mo=>({month:mo, items:map.get(mo).slice().sort(koSort)}));
 }
 function prSubmit(name,text){
   const d=new Date(), month=d.getFullYear()+"년 "+(d.getMonth()+1)+"월";
@@ -448,10 +464,10 @@ function prayerHeadHTML(m){
     </div><div class="cdiv"></div>`;
 }
 function prayerBodyHTML(m){
-  const items=m.items.map(p=>{
-    const pts=p.lines.map(l=>`<li>${esc(l)}</li>`).join("");
-    const pend=p._pending?'<span class="ppend">올리는 중</span>':'';
-    return `<div class="pitem"><div class="pname">${esc(p.name)}${pend}</div><ul class="ppoints">${pts}</ul></div>`;
+  const items=m.items.map((p,i)=>{
+    const disp=esc((String(p.name).split("(")[0].trim())||p.name);
+    const dot=p._pending?'<span class="pcdot"></span>':'';
+    return `<button type="button" class="pcard" data-pi="${i}"><span class="pcard-n">${disp}</span><span class="pcard-s">기도제목 ${p.lines.length}개${dot}</span></button>`;
   }).join("");
   const months=pmonths();
   const opts=months.map((x,i)=>`<option value="${i}" ${i===pmi?'selected':''}>${esc(x.month)}</option>`).join("");
@@ -465,8 +481,8 @@ function prayerBodyHTML(m){
   const empty=(prLoaded&&m.items.length===0)?`<div class="ploading">아직 이 달 기도제목이 없어요. 가장 먼저 적어 보세요.</div>`:'';
   return `<div class="ctag"><div class="dot">♡</div><div class="tt"><small>도고편지</small><b>서로를 위한 기도</b></div></div><div class="divider"></div>`
     +form+msel
-    +`<div class="pintro">한 사람 한 사람의 기도제목을 함께 품고, 서로를 위해 기도해 주세요.</div>`
-    +`<div class="plist">${items}</div>`+loading+empty
+    +`<div class="pintro">이름을 누르면 그 분의 기도제목이 보여요. 함께 품고 기도해 주세요.</div>`
+    +`<div class="pgrid">${items}</div>`+loading+empty
     +`<div class="pnote">함께 기도해 주셔서 감사합니다.</div>`;
 }
 function headHTML(w){
@@ -513,6 +529,7 @@ function render(){
     const months=pmonths();
     if(pmi>=months.length||pmi<0) pmi=0;
     const pm=months[pmi]||{month:"기도제목",items:[]};
+    prCurItems=pm.items;
     $("card").innerHTML=prayerHeadHTML(pm)+`<div class="cbody">${prayerBodyHTML(pm)}</div>`+
       `<div class="cfoot"><span>도고편지</span><span class="pg">${esc(pm.month)}</span></div>`;
   } else {
@@ -623,6 +640,16 @@ $("card").addEventListener("click",e=>{
     prSubmit(name,text);
   }
 });
+function openPrModal(p){
+  if(!p) return;
+  const pts=(p.lines||[]).map(l=>`<li>${esc(l)}</li>`).join("");
+  $("prModalBody").innerHTML=`<div class="prmodal-name">${esc(p.name)}</div><ul class="ppoints prmodal-list">${pts}</ul>`;
+  $("prModal").hidden=false; try{document.body.style.overflow="hidden";}catch(e){}
+}
+function closePrModal(){ $("prModal").hidden=true; try{document.body.style.overflow="";}catch(e){} }
+$("card").addEventListener("click",e=>{ const c=e.target.closest&&e.target.closest(".pcard"); if(c){ openPrModal(prCurItems[+c.dataset.pi]); } });
+$("prModal").addEventListener("click",e=>{ if(e.target.id==="prModalBg"||(e.target.closest&&e.target.closest("#prClose"))) closePrModal(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("prModal")&&!$("prModal").hidden) closePrModal(); });
 let lastCount=availableWeeks().length;
 buildSel();
 sel.value="0";
