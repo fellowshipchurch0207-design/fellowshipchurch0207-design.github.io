@@ -401,6 +401,8 @@ const PR_EN_NAME="entry.1802809530";
 const PR_EN_BODY="entry.1901869035";
 const PR_CSV="https://docs.google.com/spreadsheets/d/1qDxj363lZi-3ch5uyOeiIULb5SSBLW0lxSn4sn3tNUs/gviz/tq?tqx=out:csv&gid=1248047872";
 let PR_LIVE=[], PR_PENDING=[], prLoaded=false, prLoading=false, prCurItems=[];
+const PR_RND=new Map();
+function prRand(k){ if(!PR_RND.has(k)) PR_RND.set(k, Math.random()); return PR_RND.get(k); }
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function prMonthLabel(ts){
   const m=String(ts).match(/(\d{4})\.?\s*(\d{1,2})\./);
@@ -440,8 +442,9 @@ function pmonths(){
   PR_PENDING.forEach(p=>ensure(p.month).push({name:p.name,lines:prLines(p.text),_pending:true}));
   const val=t=>{ const m=t.match(/(\d{4})년\s*(\d{1,2})월/); return m?(+m[1])*12+(+m[2]):0; };
   order.sort((a,b)=>val(b)-val(a));
-  const koSort=(a,b)=>String(a.name).localeCompare(String(b.name),"ko");
-  return order.map(mo=>({month:mo, items:map.get(mo).slice().sort(koSort)}));
+  const rkey=p=>String(p.name)+"\u0001"+((p.lines||[]).join("\u0001"));
+  const rndSort=(a,b)=>prRand(rkey(a))-prRand(rkey(b));
+  return order.map(mo=>({month:mo, items:map.get(mo).slice().sort(rndSort)}));
 }
 function prSubmit(name,text){
   const d=new Date(), month=d.getFullYear()+"년 "+(d.getMonth()+1)+"월";
