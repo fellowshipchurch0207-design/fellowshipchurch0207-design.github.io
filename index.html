@@ -62,7 +62,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .tabs{display:flex;gap:6px;background:var(--chrome);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:10px;}
 .tab{flex:1;min-width:0;border:none;background:transparent;color:var(--soft);cursor:pointer;
   font-family:var(--display);font-weight:700;font-size:13.5px;padding:10px 4px;border-radius:10px;
-  display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15;transition:background .15s,color .15s;}
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;line-height:1.15;transition:background .15s,color .15s;}
 .tab .tn{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);}
 .tab[aria-selected="true"]{background:var(--clay);color:#fff;}
 .tab[aria-selected="true"] .tn{color:#ffe7da;}
@@ -180,6 +180,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .ltpop-act{display:flex;gap:8px;margin-top:18px;}
 .ltpop-go{flex:1;background:var(--clay);color:#fff;border:none;border-radius:10px;padding:11px;font-family:var(--display);font-weight:800;font-size:14px;cursor:pointer;}
 .ltpop-x2{background:none;border:1px solid #d8cfc0;border-radius:10px;padding:11px 14px;color:#8a7f6d;font-size:14px;cursor:pointer;}
+.ar-list{list-style:none;margin:4px 0 16px;padding:0;display:flex;flex-direction:column;gap:12px;}
+.ar-list a{font-size:15.5px;font-weight:800;color:var(--clay);text-decoration:none;font-family:var(--display);}
+.ar-tag{font-size:12px;color:#8a7f6d;margin-top:3px;}
+.ar-all{display:inline-block;font-size:14px;font-weight:700;color:#243b66;text-decoration:none;margin-top:4px;}
+#dogoLock{cursor:default;-webkit-user-select:none;user-select:none;}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px;}
 .pcard{display:flex;align-items:center;justify-content:center;min-height:62px;padding:14px 8px;border:1px solid #e7ddcc;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,transform .05s;font-family:inherit;}
 .pcard:hover{border-color:var(--clay);}
@@ -242,6 +247,8 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
   <div class="card" id="card"></div>
   <div id="prModal" class="prmodal" hidden><div class="prmodal-bg" id="prModalBg"></div><div class="prmodal-card" role="dialog" aria-modal="true"><button class="prmodal-x" id="prClose" aria-label="닫기">✕</button><div id="prModalBody"></div></div></div>
   <div id="ltPop" class="ltpop" hidden><div class="ltpop-bg" id="ltPopBg"></div><div class="ltpop-card" role="dialog" aria-modal="true"><div class="ltpop-h">📬 새 선교편지</div><div id="ltPopBody"></div><div class="ltpop-act"><button id="ltPopGo" class="ltpop-go" type="button">도고편지에서 읽기</button><button id="ltPopX" class="ltpop-x2" type="button">닫기</button></div></div></div>
+  <div id="pwPop" class="ltpop" hidden><div class="ltpop-bg" id="pwBg"></div><div class="ltpop-card" role="dialog" aria-modal="true"><div class="ltpop-h">🔒 인도자 전용</div><p class="ltpop-lead">비밀번호를 입력하세요.</p><input id="pwInput" type="password" class="pform-in" placeholder="비밀번호" autocomplete="off"><div id="pwErr" class="pform-err"></div><div class="ltpop-act"><button id="pwOk" class="ltpop-go" type="button">확인</button><button id="pwX" class="ltpop-x2" type="button">취소</button></div></div></div>
+  <div id="arPop" class="ltpop" hidden><div class="ltpop-bg" id="arBg"></div><div class="ltpop-card" role="dialog" aria-modal="true"><button class="prmodal-x" id="arX" type="button">✕</button><div class="ltpop-h">🔒 인도자 자료실 (비공개)</div><div id="arBody"></div></div></div>
 
   <nav class="nav" aria-label="항목 넘기기">
     <button class="arrow" id="prev" type="button" aria-label="이전 항목">←<span class="al" id="prevlab"></span></button>
@@ -524,7 +531,7 @@ function prSubmit(name,text){
 /* ===== 선교·동역 선교편지 ===== */
 let prView="cards", ltAnnounced=false;
 const LETTERS=[
- {id:"jerry-2601", title:"제리 (Jerry)", tag:"피난처(NGO) 후원 대상 · 콩고 출신 난민 가정", date:"2026년 1월", img:"letter_jerry.jpg",
+ {id:"jerry-2601", title:"제리 (Jerry)", tag:"피난처(NGO) 후원 대상 · 콩고 출신 난민 가정", date:"2026년 1월", img:"letter_jerry.jpg", archive:"https://drive.google.com/drive/folders/1oJIahQyXeY5mzgceTk8bqAcNdYFLyhdK",
   body:"콩고민주공화국 출신으로 비행정비사로 일하시다가, 정치적 박해로 난민이 되어 2023년 한국에 오셨습니다. 가족과 오래 떨어져 지내다 한국에서 가정을 이루셨고, 1월 3일 첫 아기의 출산을 앞두고 계십니다. 체류 자격 안에서 생계가 어려워, 곧 태어날 아기와 산모를 위한 양육·생계의 도움이 필요한 상황입니다.",
   points:["1월 3일, 아기를 무사히 출산할 수 있도록","산모와 아기의 건강을 위해","가정에 필요한 재정적·물질적 필요를 하나님께서 채워 주시도록","제리가 한국에서 가정을 잘 돌보고, 난민의 어려움을 하나님의 인도 안에서 잘 통과하도록","난민 인정을 받아 안정적으로 한국에서 생활할 수 있도록"],
   contact:"안지영 간사"}
@@ -638,7 +645,7 @@ function render(){
     const pm=months[pmi]||{month:"기도제목",items:[]};
     prCurItems=pm.items;
     $("card").innerHTML=prayerHeadHTML(pm)+`<div class="cbody">${prayerBodyHTML(pm)}</div>`+
-      `<div class="cfoot"><span>도고편지</span><span class="pg">${esc(pm.month)}</span></div>`;
+      `<div class="cfoot"><span id="dogoLock">도고편지</span><span class="pg">${esc(pm.month)}</span></div>`;
   } else {
   $("card").innerHTML=headHTML(w)+`<div class="cbody">${bodyHTML(w,ti)}</div>`+
     `<div class="cfoot"><span>패밀리 나눔 카드</span><span class="pg">${ti+1} / 3</span></div>`;
@@ -772,6 +779,22 @@ function ltClose(){ ltMarkSeen(); $("ltPop").hidden=true; }
 $("ltPopX").addEventListener("click",ltClose);
 $("ltPopBg").addEventListener("click",ltClose);
 $("ltPopGo").addEventListener("click",()=>{ ltMarkSeen(); $("ltPop").hidden=true; prView="letters"; ti=3; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} });
+/* 인도자 자료실: footer "도고편지" 3초 롱프레스 → 비밀번호 → 대상별 원본(비공개 드라이브) */
+const ARCHIVE_ROOT="https://drive.google.com/drive/folders/1KB-HBX31v44oN6AqTF2Jxcz5M3EEUc_A";
+const DOGO_PW_HASH="b66c98c1429a67ec3d8413bbf358b77c41ebb545941fa1044e95081e2764f1a8";
+async function sha256hex(str){ const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join(""); }
+function openPw(){ $("pwInput").value=""; $("pwErr").textContent=""; $("pwPop").hidden=false; setTimeout(()=>{try{$("pwInput").focus();}catch(e){}},60); }
+function openArchive(){ const items=LETTERS.map(l=>`<li><a href="${esc(l.archive||ARCHIVE_ROOT)}" target="_blank" rel="noopener">${esc(l.title)} — 원본 열기 ↗</a>${l.tag?`<div class="ar-tag">${esc(l.tag)}</div>`:""}</li>`).join(""); $("arBody").innerHTML=`<p class="ltpop-lead">원본(주소·연락처 포함)은 구글 드라이브에 <b>비공개</b>로 보관됩니다. 대상별로 여세요.</p><ul class="ar-list">${items}</ul><a class="ar-all" href="${ARCHIVE_ROOT}" target="_blank" rel="noopener">📁 전체 폴더 열기 ↗</a>`; $("arPop").hidden=false; }
+async function tryPw(){ let h=""; try{ h=await sha256hex($("pwInput").value); }catch(e){} if(h===DOGO_PW_HASH){ try{localStorage.setItem("dogoArchiveOk","1");}catch(e){} $("pwPop").hidden=true; openArchive(); } else { $("pwErr").textContent="비밀번호가 올바르지 않습니다."; } }
+let dogoTimer=null;
+document.addEventListener("pointerdown",e=>{ if(e.target&&e.target.id==="dogoLock"){ clearTimeout(dogoTimer); dogoTimer=setTimeout(()=>{ try{ if(localStorage.getItem("dogoArchiveOk")==="1"){ openArchive(); return; } }catch(e){} openPw(); },3000); } });
+["pointerup","pointercancel","pointerleave"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(dogoTimer)));
+$("pwOk").addEventListener("click",tryPw);
+$("pwInput").addEventListener("keydown",e=>{ if(e.key==="Enter") tryPw(); });
+$("pwX").addEventListener("click",()=>$("pwPop").hidden=true);
+$("pwBg").addEventListener("click",()=>$("pwPop").hidden=true);
+$("arX").addEventListener("click",()=>$("arPop").hidden=true);
+$("arBg").addEventListener("click",()=>$("arPop").hidden=true);
 $("prModal").addEventListener("click",e=>{ if(e.target.id==="prModalBg"||(e.target.closest&&e.target.closest("#prClose"))) closePrModal(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("prModal")&&!$("prModal").hidden) closePrModal(); });
 let lastCount=availableWeeks().length;
