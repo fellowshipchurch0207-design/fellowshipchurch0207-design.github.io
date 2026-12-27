@@ -151,11 +151,11 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .lview-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;}
 .lview-photo{width:118px;flex:0 0 118px;height:160px;border-radius:12px;object-fit:cover;background:#eee;}
 .lview-meta{flex:1;min-width:0;padding-top:2px;}
-.lcard-img{width:58px;height:58px;flex:0 0 58px;border-radius:10px;object-fit:cover;background:#eee;}
+.lcard-img{width:90px;height:90px;flex:0 0 90px;border-radius:12px;object-fit:cover;background:#eee;}
 .lcard-x{flex:1;min-width:0;}
 .lintro{font-size:14px;color:#6b6456;margin:0 0 16px;line-height:1.6;}
 .llist{display:flex;flex-direction:column;gap:12px;}
-.lcard{display:flex;align-items:center;gap:13px;text-align:left;border:1px solid #e7ddcc;border-radius:14px;background:#fff;padding:14px;cursor:pointer;font-family:inherit;transition:border-color .15s;}
+.lcard{display:flex;align-items:center;gap:15px;text-align:left;border:1px solid #e7ddcc;border-radius:16px;background:#fff;padding:14px;cursor:pointer;font-family:inherit;transition:border-color .15s;}
 .lcard:hover{border-color:var(--clay);}
 .lcard-t{font-family:var(--display);font-weight:800;font-size:17px;color:#243b66;}
 .lcard-s{font-size:13px;color:#8a7f6d;margin-top:3px;}
@@ -232,6 +232,11 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
     <button class="tab" role="tab" id="tab0" aria-selected="true"><span class="tn">STEP 01</span>설교 확인 질문</button>
     <button class="tab" role="tab" id="tab1" aria-selected="false"><span class="tn">STEP 02</span>나눔 질문</button>
     <button class="tab" role="tab" id="tab2" aria-selected="false"><span class="tn">STEP 03</span>함께 드리는 기도</button>
+  </div>
+  <div class="tabs" id="dogotabs" role="tablist" aria-label="도고편지 항목" style="display:none">
+    <button class="tab" role="tab" id="dtab0" data-pv="cards" aria-selected="true">🙏 도고편지</button>
+    <button class="tab" role="tab" id="dtab1" data-pv="letters" aria-selected="false">✉️ 선교편지</button>
+    <button class="tab" role="tab" id="dtab2" data-pv="write" aria-selected="false">✍️ 기록</button>
   </div>
 
   <div class="card" id="card"></div>
@@ -560,12 +565,7 @@ function prayerHeadHTML(m){
     </div><div class="cdiv"></div>`;
 }
 function prayerBodyHTML(m){
-  const seg=`<div class="pseg pseg3">`
-    +`<button type="button" class="pseg-b ${prView==='cards'?'on':''}" data-pv="cards">🙏 도고편지</button>`
-    +`<button type="button" class="pseg-b ${prView==='letters'?'on':''}" data-pv="letters">✉️ 선교편지</button>`
-    +`<button type="button" class="pseg-b ${prView==='write'?'on':''}" data-pv="write">✍️ 기록</button>`
-    +`</div>`;
-  const head=`<div class="ctag"><div class="dot">♡</div><div class="tt"><small>도고편지</small><b>서로를 위한 기도</b></div></div><div class="divider"></div>`+seg;
+  const head=`<div class="ctag"><div class="dot">♡</div><div class="tt"><small>도고편지</small><b>서로를 위한 기도</b></div></div><div class="divider"></div>`;
   const note=`<div class="pnote">함께 기도해 주셔서 감사합니다.</div>`;
   if(prView==='letters'){
     const cards=LETTERS.map((l,i)=>`<button type="button" class="lcard" data-li="${i}">${l.img?`<img class="lcard-img" src="${esc(l.img)}" alt="">`:""}<div class="lcard-x"><div class="lcard-t">${esc(l.title)}</div>${l.tag?`<div class="lcard-s">${esc(l.tag)}</div>`:""}${l.date?`<div class="lcard-d">${esc(l.date)}</div>`:""}</div></button>`).join("");
@@ -648,6 +648,8 @@ function render(){
   $("mode0").setAttribute("aria-selected", ti!==3?"true":"false"); $("mode0").classList.toggle("on", ti!==3);
   $("mode1").setAttribute("aria-selected", ti===3?"true":"false"); $("mode1").classList.toggle("on", ti===3);
   try{ $("steptabs").style.display = ti===3 ? "none" : ""; }catch(e){}
+  try{ $("dogotabs").style.display = ti===3 ? "" : "none"; }catch(e){}
+  try{ $("dtab0").setAttribute("aria-selected", prView==="cards"?"true":"false"); $("dtab1").setAttribute("aria-selected", prView==="letters"?"true":"false"); $("dtab2").setAttribute("aria-selected", prView==="write"?"true":"false"); }catch(e){}
 
   // 화살표 네비게이션
   const names=["설교 확인 질문","나눔 질문","함께 드리는 기도"];
@@ -709,6 +711,7 @@ $("leader").hidden=!unlocked;
 [0,1,2].forEach(k=>$("tab"+k).addEventListener("click",()=>{ ti=k; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} }));
 $("mode0").addEventListener("click",()=>{ if(ti===3) ti=0; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} });
 $("mode1").addEventListener("click",()=>{ ti=3; prView="cards"; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} });
+[["dtab0","cards"],["dtab1","letters"],["dtab2","write"]].forEach(([id,pv])=>$(id).addEventListener("click",()=>{ prView=pv; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} }));
 /* 이전/다음 화살표 */
 $("prev").addEventListener("click",()=>goTab(ti-1));
 $("next").addEventListener("click",()=>goTab(ti+1));
