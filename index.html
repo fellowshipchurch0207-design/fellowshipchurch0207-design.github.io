@@ -144,9 +144,18 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1
 .pseg-b{flex:1;border:none;background:transparent;border-radius:9px;padding:9px 6px;font-family:var(--display);font-weight:800;font-size:13.5px;color:#8a7f6d;cursor:pointer;}
 .pseg-b.on{background:#fff;color:var(--clay);box-shadow:0 1px 2px rgba(0,0,0,.06);}
 .pseg3 .pseg-b{font-size:12.5px;padding:9px 3px;letter-spacing:-.3px;}
+.modetabs{display:flex;gap:8px;margin:0 0 12px;}
+.mtab{flex:1;border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px 8px;font-family:var(--display);font-weight:800;font-size:16px;color:#8a7f6d;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+.mtab.on{background:var(--clay);color:#fff;border-color:var(--clay);}
+.mtab:focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
+.lview-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px;}
+.lview-photo{width:118px;flex:0 0 118px;height:160px;border-radius:12px;object-fit:cover;background:#eee;}
+.lview-meta{flex:1;min-width:0;padding-top:2px;}
+.lcard-img{width:58px;height:58px;flex:0 0 58px;border-radius:10px;object-fit:cover;background:#eee;}
+.lcard-x{flex:1;min-width:0;}
 .lintro{font-size:14px;color:#6b6456;margin:0 0 16px;line-height:1.6;}
 .llist{display:flex;flex-direction:column;gap:12px;}
-.lcard{text-align:left;border:1px solid #e7ddcc;border-radius:14px;background:#fff;padding:16px;cursor:pointer;font-family:inherit;transition:border-color .15s;}
+.lcard{display:flex;align-items:center;gap:13px;text-align:left;border:1px solid #e7ddcc;border-radius:14px;background:#fff;padding:14px;cursor:pointer;font-family:inherit;transition:border-color .15s;}
 .lcard:hover{border-color:var(--clay);}
 .lcard-t{font-family:var(--display);font-weight:800;font-size:17px;color:#243b66;}
 .lcard-s{font-size:13px;color:#8a7f6d;margin-top:3px;}
@@ -215,7 +224,11 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
     <select id="wk" aria-label="나눔지 주차 선택"></select>
   </div>
 
-  <div class="tabs" role="tablist" aria-label="주일 말씀 나눔 항목">
+  <div class="modetabs" role="tablist" aria-label="메뉴">
+    <button class="mtab on" id="mode0" type="button" aria-selected="true">📖 나눔지</button>
+    <button class="mtab" id="mode1" type="button" aria-selected="false">✉️ 도고편지</button>
+  </div>
+  <div class="tabs" id="steptabs" role="tablist" aria-label="주일 말씀 나눔 항목">
     <button class="tab" role="tab" id="tab0" aria-selected="true"><span class="tn">STEP 01</span>설교 확인 질문</button>
     <button class="tab" role="tab" id="tab1" aria-selected="false"><span class="tn">STEP 02</span>나눔 질문</button>
     <button class="tab" role="tab" id="tab2" aria-selected="false"><span class="tn">STEP 03</span>함께 드리는 기도</button>
@@ -232,7 +245,6 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
   </nav>
 
   <footer>함께 읽고, 나누고, 기도하는 한 주 되시길 바랍니다.</footer>
-  <button class="praybar" role="tab" id="tab3" aria-selected="false" aria-label="도고편지"><span class="pb-ic">✉️</span><span>도고편지</span></button>
   <div id="toast" hidden></div>
 </div>
 
@@ -507,7 +519,7 @@ function prSubmit(name,text){
 /* ===== 선교·동역 선교편지 ===== */
 let prView="cards", ltAnnounced=false;
 const LETTERS=[
- {id:"jerry-2601", title:"제리 (Jerry)", tag:"피난처(NGO) 후원 대상 · 콩고 출신 난민 가정", date:"2026년 1월",
+ {id:"jerry-2601", title:"제리 (Jerry)", tag:"피난처(NGO) 후원 대상 · 콩고 출신 난민 가정", date:"2026년 1월", img:"letter_jerry.jpg",
   body:"콩고민주공화국 출신으로 비행정비사로 일하시다가, 정치적 박해로 난민이 되어 2023년 한국에 오셨습니다. 가족과 오래 떨어져 지내다 한국에서 가정을 이루셨고, 1월 3일 첫 아기의 출산을 앞두고 계십니다. 체류 자격 안에서 생계가 어려워, 곧 태어날 아기와 산모를 위한 양육·생계의 도움이 필요한 상황입니다.",
   points:["1월 3일, 아기를 무사히 출산할 수 있도록","산모와 아기의 건강을 위해","가정에 필요한 재정적·물질적 필요를 하나님께서 채워 주시도록","제리가 한국에서 가정을 잘 돌보고, 난민의 어려움을 하나님의 인도 안에서 잘 통과하도록","난민 인정을 받아 안정적으로 한국에서 생활할 수 있도록"],
   contact:"안지영 간사"}
@@ -515,9 +527,12 @@ const LETTERS=[
 function openLetter(l){
   if(!l) return;
   const pts=(l.points||[]).map(x=>`<li>${esc(x)}</li>`).join("");
-  $("prModalBody").innerHTML=`<div class="lview-t">${esc(l.title)}</div>`
+  const photo=l.img?`<img class="lview-photo" src="${esc(l.img)}" alt="${esc(l.title)}">`:"";
+  $("prModalBody").innerHTML=`<div class="lview-head">${photo}<div class="lview-meta">`
+    +`<div class="lview-t">${esc(l.title)}</div>`
     +(l.tag?`<div class="lview-tag">${esc(l.tag)}</div>`:"")
     +(l.date?`<div class="lview-d">${esc(l.date)}</div>`:"")
+    +`</div></div>`
     +(l.body?`<p class="lview-body">${esc(l.body)}</p>`:"")
     +(pts?`<div class="lview-ph">기도제목</div><ul class="ppoints lview-list">${pts}</ul>`:"")
     +(l.contact?`<div class="lview-c">문의 · ${esc(l.contact)}</div>`:"");
@@ -553,7 +568,7 @@ function prayerBodyHTML(m){
   const head=`<div class="ctag"><div class="dot">♡</div><div class="tt"><small>도고편지</small><b>서로를 위한 기도</b></div></div><div class="divider"></div>`+seg;
   const note=`<div class="pnote">함께 기도해 주셔서 감사합니다.</div>`;
   if(prView==='letters'){
-    const cards=LETTERS.map((l,i)=>`<button type="button" class="lcard" data-li="${i}"><div class="lcard-t">${esc(l.title)}</div>${l.tag?`<div class="lcard-s">${esc(l.tag)}</div>`:""}${l.date?`<div class="lcard-d">${esc(l.date)}</div>`:""}</button>`).join("");
+    const cards=LETTERS.map((l,i)=>`<button type="button" class="lcard" data-li="${i}">${l.img?`<img class="lcard-img" src="${esc(l.img)}" alt="">`:""}<div class="lcard-x"><div class="lcard-t">${esc(l.title)}</div>${l.tag?`<div class="lcard-s">${esc(l.tag)}</div>`:""}${l.date?`<div class="lcard-d">${esc(l.date)}</div>`:""}</div></button>`).join("");
     const body=LETTERS.length?`<div class="lintro">선교사·동역자·후원 대상자의 편지입니다. 눌러서 읽고 함께 기도해 주세요.</div><div class="llist">${cards}</div>`:`<div class="ploading">아직 등록된 선교편지가 없습니다.</div>`;
     return head+body+note;
   }
@@ -629,7 +644,10 @@ function render(){
     `<div class="cfoot"><span>패밀리 나눔 카드</span><span class="pg">${ti+1} / 3</span></div>`;
   }
   if(ti===1){ try{maybeAnnounce();}catch(e){} }
-  [0,1,2,3].forEach(k=>$("tab"+k).setAttribute("aria-selected", k===ti?"true":"false"));
+  [0,1,2].forEach(k=>$("tab"+k).setAttribute("aria-selected", k===ti?"true":"false"));
+  $("mode0").setAttribute("aria-selected", ti!==3?"true":"false"); $("mode0").classList.toggle("on", ti!==3);
+  $("mode1").setAttribute("aria-selected", ti===3?"true":"false"); $("mode1").classList.toggle("on", ti===3);
+  try{ $("steptabs").style.display = ti===3 ? "none" : ""; }catch(e){}
 
   // 화살표 네비게이션
   const names=["설교 확인 질문","나눔 질문","함께 드리는 기도"];
@@ -688,7 +706,9 @@ $("leader").addEventListener("click",()=>setLeader(false));
 $("leader").hidden=!unlocked;
 
 /* 탭 */
-[0,1,2,3].forEach(k=>$("tab"+k).addEventListener("click",()=>{ ti=k; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} }));
+[0,1,2].forEach(k=>$("tab"+k).addEventListener("click",()=>{ ti=k; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} }));
+$("mode0").addEventListener("click",()=>{ if(ti===3) ti=0; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} });
+$("mode1").addEventListener("click",()=>{ ti=3; prView="cards"; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} });
 /* 이전/다음 화살표 */
 $("prev").addEventListener("click",()=>goTab(ti-1));
 $("next").addEventListener("click",()=>goTab(ti+1));
