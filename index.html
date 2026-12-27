@@ -189,7 +189,6 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
     <button class="tab" role="tab" id="tab1" aria-selected="false"><span class="tn">STEP 02</span>나눔 질문</button>
     <button class="tab" role="tab" id="tab2" aria-selected="false"><span class="tn">STEP 03</span>함께 드리는 기도</button>
   </div>
-  <button class="praybar" role="tab" id="tab3" aria-selected="false" aria-label="이 달의 기도제목"><span class="pb-ic">♡</span><span>이 달의 기도제목</span></button>
 
   <div class="card" id="card"></div>
   <div id="prModal" class="prmodal" hidden><div class="prmodal-bg" id="prModalBg"></div><div class="prmodal-card" role="dialog" aria-modal="true"><button class="prmodal-x" id="prClose" aria-label="닫기">✕</button><div id="prModalBody"></div></div></div>
@@ -201,6 +200,7 @@ footer{margin-top:20px;text-align:center;color:var(--muted);font-size:12px;line-
   </nav>
 
   <footer>함께 읽고, 나누고, 기도하는 한 주 되시길 바랍니다.</footer>
+  <button class="praybar" role="tab" id="tab3" aria-selected="false" aria-label="도고편지"><span class="pb-ic">✉️</span><span>도고편지</span></button>
   <div id="toast" hidden></div>
 </div>
 
@@ -476,8 +476,8 @@ function prayerHeadHTML(m){
     <div class="chead">
       <div class="kick">SAGUIIIM CHURCH</div>
       <div class="church">사귐이있는교회</div>
-      <div class="meta">도고편지 · 성도들의 기도제목</div>
-      <div class="bigtitle">이 달의 기도제목</div>
+      <div class="meta">서로를 위한 기도 · 성도들의 기도제목</div>
+      <div class="bigtitle">✉️ 도고편지</div>
       <div class="smref">${m.month}</div>
     </div><div class="cdiv"></div>`;
 }
@@ -595,10 +595,10 @@ function setLeader(v){
   if(v) showToast('<b>인도자 모드가 켜졌습니다.</b><br>각 질문 아래 \u2018정답 보기 / 예시 답안 보기\u2019 버튼이 보입니다. 성도님 화면에는 보이지 않습니다. 끄려면 위의 \u2018인도자 \u2715\u2019를 누르세요.',7000);
   else { const t=$("toast"); if(t) t.hidden=true; }
 }
-/* 인도자 잠금 해제: "사귐이있는교회"를 길게(0.7초) 꾹 누르기 */
+/* 인도자 잠금 해제: "사귐이있는교회"를 2초 이상 꾹 누르기 */
 (function(){
   const el=$("church"); let timer=null, fired=false;
-  const start=()=>{ fired=false; clearTimeout(timer); timer=setTimeout(()=>{ fired=true; setLeader(true); },700); };
+  const start=()=>{ fired=false; clearTimeout(timer); timer=setTimeout(()=>{ fired=true; setLeader(true); },2000); };
   const cancel=()=>{ clearTimeout(timer); };
   el.addEventListener("touchstart",start,{passive:true});
   el.addEventListener("touchend",cancel);
@@ -613,7 +613,7 @@ $("leader").addEventListener("click",()=>setLeader(false));
 $("leader").hidden=!unlocked;
 
 /* 탭 */
-[0,1,2,3].forEach(k=>$("tab"+k).addEventListener("click",()=>{ ti=k; render(); }));
+[0,1,2,3].forEach(k=>$("tab"+k).addEventListener("click",()=>{ ti=k; render(); try{window.scrollTo({top:0,behavior:"smooth"});}catch(e){} }));
 /* 이전/다음 화살표 */
 $("prev").addEventListener("click",()=>goTab(ti-1));
 $("next").addEventListener("click",()=>goTab(ti+1));
